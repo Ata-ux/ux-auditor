@@ -1,0 +1,56 @@
+{
+  "$comment": "Шаблон списка продуктов. Скопируй в config/products.json и редактируй под свои задачи.",
+  "$schema": {
+    "id": "уникальный slug для скрипта",
+    "name": "human-readable имя",
+    "url": "стартовый URL для прохождения",
+    "anti_bot": "low | moderate | high — детектит ли скрипты",
+    "needs_proxy": "true если требуется residential IP",
+    "needs_auth": "true если функция за логином (cart, dashboard)",
+    "category": "ecommerce | saas | banking | travel | crm | marketplace",
+    "region": "по необходимости — geo-привязка",
+    "notes": "коротко: что аудитить, на что обратить внимание"
+  },
+  "products": [
+    {
+      "id": "shopify-store",
+      "name": "Shopify магазин",
+      "url": "https://example-shopify-store.com",
+      "anti_bot": "low",
+      "needs_proxy": false,
+      "needs_auth": false,
+      "category": "ecommerce",
+      "notes": "Открытый e-commerce, идеален для теста инструмента"
+    },
+    {
+      "id": "hubspot",
+      "name": "HubSpot CRM",
+      "url": "https://app.hubspot.com",
+      "anti_bot": "low",
+      "needs_proxy": false,
+      "needs_auth": true,
+      "category": "crm",
+      "notes": "Free tier, можно логиниться для аудита dashboard"
+    },
+    {
+      "id": "linear",
+      "name": "Linear",
+      "url": "https://linear.app",
+      "anti_bot": "low",
+      "needs_proxy": false,
+      "needs_auth": true,
+      "category": "saas",
+      "notes": "Эталон UX для product/issue tracking"
+    },
+    {
+      "id": "stripe-checkout",
+      "name": "Stripe Checkout demo",
+      "url": "https://checkout.stripe.dev",
+      "anti_bot": "low",
+      "needs_proxy": false,
+      "needs_auth": false,
+      "category": "payments",
+      "notes": "Эталон UX для checkout-формы"
+    }
+  ]
+}

@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>UX-аудит маркетплейсов РФ · 17 мая 2026</title>
+<style>
+:root {
+  --font-accent: "Mail Sans Roman", -apple-system, "SF Pro Display", system-ui, Arial, sans-serif;
+  --font-base: -apple-system, "SF Pro Text", system-ui, Arial, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+
+  --ink: #18181b;
+  --ink-soft: #52525b;
+  --ink-muted: #a1a1aa;
+  --line: #e4e4e7;
+  --line-soft: #f1f1f3;
+  --canvas: #faf8f1;
+  --bg: #fafaf7;
+
+  --good: #16a34a;
+  --bad: #dc2626;
+  --dark-pattern: #ea580c;
+  --heuristic: #2563eb;
+  --info: #7c3aed;
+
+  --sticky-yellow: #fef9c3;
+  --sticky-red: #fecaca;
+  --sticky-orange: #fed7aa;
+  --sticky-blue: #bfdbfe;
+  --sticky-green: #bbf7d0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--ink); }
+body {
+  font-family: var(--font-base);
+  line-height: 1.5; font-size: 14px;
+}
+code, .mono { font-family: var(--font-mono); font-size: 12px; }
+img { max-width: 100%; display: block; }
+
+.container { max-width: 1480px; margin: 0 auto; padding: 56px 32px 96px; }
+
+/* === HEADER === */
+header.hero {
+  margin-bottom: 64px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--line);
+}
+.hero-kicker {
+  display: inline-block;
+  background: var(--ink);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: var(--font-accent);
+  font-size: 56px; font-weight: 600;
+  line-height: 1.05; letter-spacing: -0.025em;
+  margin-bottom: 16px; max-width: 1000px;
+}
+.hero-meta {
+  display: flex; gap: 20px; flex-wrap: wrap;
+  color: var(--ink-soft); font-size: 14px;
+  margin-bottom: 32px;
+}
+.hero-meta .dot { width: 4px; height: 4px; background: var(--ink-muted); border-radius: 50%; display: inline-block; margin: 0 6px; vertical-align: middle; }
+.verdict {
+  background: var(--ink);
+  color: white;
+  padding: 28px 32px;
+  border-radius: 16px;
+  font-size: 17px; line-height: 1.55;
+  max-width: 1100px;
+}
+.verdict .label {
+  display: block;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: #fbbf24; margin-bottom: 10px;
+}
+
+/* === SECTION === */
+section { margin-bottom: 80px; }
+h2.section-title {
+  font-family: var(--font-accent);
+  font-size: 28px; font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-bottom: 8px;
+}
+.section-sub { color: var(--ink-soft); font-size: 14px; margin-bottom: 32px; max-width: 800px; }
+
+/* === WHITEBOARD === */
+.canvas-wrapper {
+  background: var(--canvas);
+  background-image: radial-gradient(circle, #d4d4d4 1px, transparent 1px);
+  background-size: 22px 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 32px 24px;
+  overflow-x: auto;
+}
+.swimlane {
+  position: relative;
+  min-width: 1320px;
+  padding: 24px 0 32px;
+  border-bottom: 1px dashed #d4d4d4;
+}
+.swimlane:last-child { border-bottom: none; padding-bottom: 8px; }
+.lane-label {
+  display: inline-block;
+  background: var(--ink);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-family: var(--font-accent);
+  font-weight: 600; font-size: 15px;
+  margin-bottom: 16px;
+}
+.lane-label.warning { background: #92400e; }
+.lane-label.bad { background: #991b1b; }
+.lane-meta { margin-left: 12px; color: var(--ink-soft); font-size: 12px; }
+
+.lane-flow {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  padding: 12px 0 20px;
+}
+.screen-frame {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+  width: 260px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  position: relative;
+}
+.frame-chrome {
+  background: #f4f4f4;
+  height: 28px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  gap: 6px;
+}
+.tl { width: 11px; height: 11px; border-radius: 50%; }
+.tl-r { background: #ff5f57; }
+.tl-y { background: #ffbd2e; }
+.tl-g { background: #28c840; }
+.frame-url {
+  margin-left: 8px; flex: 1;
+  background: white;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 10px; color: var(--ink-muted);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-family: var(--font-mono);
+}
+.frame-content { background: #fafafa; }
+.frame-content img { aspect-ratio: 16/10; object-fit: cover; object-position: top; width: 100%; }
+.frame-footer {
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: #fafafa;
+  font-size: 11px; color: var(--ink-soft);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.frame-step { font-weight: 700; color: var(--ink); }
+.sev {
+  font-size: 10px; font-weight: 700; padding: 2px 7px;
+  border-radius: 3px; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.sev-c { background: #fee2e2; color: #991b1b; }
+.sev-m { background: #fed7aa; color: #9a3412; }
+.sev-min { background: #fef3c7; color: #78350f; }
+.sev-f { background: #d1fae5; color: #065f46; }
+
+.sticky {
+  position: absolute;
+  width: 200px;
+  padding: 14px 16px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  box-shadow: 2px 5px 10px rgba(0,0,0,0.1);
+  transform: rotate(-1deg);
+  z-index: 3;
+  font-family: "Marker Felt", "Comic Sans MS", system-ui, sans-serif;
+  font-weight: 500;
+}
+.sticky strong { display: block; margin-bottom: 4px; font-weight: 700; }
+.sticky.yellow { background: var(--sticky-yellow); }
+.sticky.red { background: var(--sticky-red); transform: rotate(1.2deg); }
+.sticky.orange { background: var(--sticky-orange); transform: rotate(-0.7deg); }
+.sticky.blue { background: var(--sticky-blue); transform: rotate(0.6deg); }
+.sticky.green { background: var(--sticky-green); transform: rotate(-1deg); }
+
+.arrow {
+  width: 32px; height: 80px;
+  margin-top: 70px; flex-shrink: 0;
+  color: var(--ink-muted);
+  display: flex; align-items: center; justify-content: center;
+}
+.arrow svg { width: 100%; height: auto; }
+
+.legend {
+  display: flex; gap: 24px; flex-wrap: wrap;
+  margin-top: 16px;
+  font-size: 12px; color: var(--ink-soft);
+}
+.dot-marker {
+  display: inline-block; width: 14px; height: 14px;
+  border-radius: 50%; vertical-align: middle;
+  margin-right: 6px;
+}
+
+/* === DEEP DIVE === */
+.deep-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 24px;
+}
+.deep-header { display: flex; gap: 10px; align-items: center; margin-bottom: 24px; flex-wrap: wrap; }
+.product-tag {
+  background: var(--ink); color: white;
+  padding: 5px 12px; border-radius: 6px;
+  font-weight: 600; font-size: 13px;
+  font-family: var(--font-accent);
+}
+.product-tag.yandex { background: #fc3f1d; }
+.product-tag.wb { background: #cb11ab; }
+.product-tag.ozon { background: #005bff; }
+.step-tag {
+  background: #f4f4f4; color: var(--ink-soft);
+  padding: 5px 12px; border-radius: 6px;
+  font-size: 13px; font-weight: 500;
+}
+.deep-grid { display: grid; grid-template-columns: 480px 1fr; gap: 32px; align-items: start; }
+@media (max-width: 1100px) { .deep-grid { grid-template-columns: 1fr; } }
+
+.deep-screen {
+  border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--line);
+}
+.deep-screen img { width: 100%; display: block; }
+.deep-screen .frame-chrome { height: 32px; }
+.deep-screen .frame-footer { padding: 12px 14px; font-size: 12px; }
+
+.deep-analysis h3 {
+  font-family: var(--font-accent);
+  font-size: 22px; font-weight: 600;
+  letter-spacing: -0.01em; margin-bottom: 8px;
+}
+.deep-url { font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); margin-bottom: 16px; word-break: break-all; }
+.deep-summary {
+  font-size: 15px; color: var(--ink);
+  padding: 14px 18px; background: #fafaf7;
+  border-radius: 8px; border-left: 3px solid var(--ink);
+  margin-bottom: 24px;
+}
+
+.ann-list { display: flex; flex-direction: column; gap: 14px; }
+.ann {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 18px;
+  background: white;
+  border-left: 4px solid var(--ink-muted);
+}
+.ann.good { border-left-color: var(--good); background: linear-gradient(to right, #f0fdf4 0%, white 30%); }
+.ann.bad { border-left-color: var(--bad); background: linear-gradient(to right, #fef2f2 0%, white 30%); }
+.ann.dark { border-left-color: var(--dark-pattern); background: linear-gradient(to right, #fff7ed 0%, white 30%); }
+.ann.heu { border-left-color: var(--heuristic); background: linear-gradient(to right, #eff6ff 0%, white 30%); }
+.ann-type {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--ink-soft); margin-bottom: 4px;
+}
+.ann-title { font-size: 15px; font-weight: 600; font-family: var(--font-accent); margin-bottom: 8px; }
+.ann-desc { font-size: 13.5px; color: var(--ink-soft); margin-bottom: 8px; }
+.ann-quote {
+  background: #fafaf7;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px; color: var(--ink);
+  font-style: italic;
+  margin: 8px 0;
+  border-left: 2px solid var(--ink-muted);
+}
+.ann-quote::before { content: "На экране: "; font-style: normal; font-weight: 700; color: var(--ink-soft); }
+.ann-meta { font-size: 12px; color: var(--ink-soft); margin-top: 8px; display: flex; gap: 16px; flex-wrap: wrap; }
+.ann-meta strong { color: var(--ink); }
+.ann-rec {
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: #f5f3ff;
+  border-left: 2px solid #7c3aed;
+  border-radius: 6px;
+  font-size: 13px; color: var(--ink);
+}
+.ann-rec::before { content: "→ Рекомендация: "; font-weight: 700; color: #5b21b6; }
+
+/* === MATRIX === */
+.matrix {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.matrix table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.matrix th, .matrix td {
+  padding: 16px 20px; text-align: left;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: top;
+}
+.matrix th {
+  background: #fafaf7;
+  font-family: var(--font-accent);
+  font-weight: 600; font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+}
+.matrix tr:last-child td { border-bottom: none; }
+.matrix .col-criterion { width: 24%; font-weight: 500; color: var(--ink); }
+.grade {
+  display: inline-block;
+  font-size: 11px; font-weight: 700;
+  padding: 2px 8px; border-radius: 4px;
+  margin-right: 6px;
+}
+.grade.a { background: #d1fae5; color: #065f46; }
+.grade.b { background: #fef3c7; color: #78350f; }
+.grade.c { background: #fed7aa; color: #9a3412; }
+.grade.d { background: #fee2e2; color: #991b1b; }
+.grade.na { background: #f4f4f4; color: var(--ink-muted); }
+
+/* === FINDINGS === */
+.findings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.finding-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+}
+.f-type {
+  display: inline-block;
+  font-size: 11px; font-weight: 700;
+  padding: 4px 10px; border-radius: 4px;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.f-steal { background: #d1fae5; color: #065f46; }
+.f-avoid { background: #fee2e2; color: #991b1b; }
+.finding-card h4 {
+  font-family: var(--font-accent);
+  font-size: 17px; font-weight: 600;
+  margin-bottom: 8px;
+}
+.finding-card p { font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+.finding-src {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px; color: var(--ink-muted);
+}
+
+/* === FOOTER === */
+footer {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 13px;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+footer code { background: #f4f4f4; padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="hero">
+    <span class="hero-kicker">Сравнительный UX-аудит · 17 мая 2026</span>
+    <h1>Маркетплейсы РФ — путь покупки.<br>Yandex Market, Wildberries, Ozon.</h1>
+    <div class="hero-meta">
+      <span>3 продукта</span><span class="dot"></span>
+      <span>14 экранов</span><span class="dot"></span>
+      <span>Сценарий: AirPods Pro 2, поиск → корзина → checkout</span><span class="dot"></span>
+      <span>Метод: Playwright CLI + CDP attach через РФ residential proxy</span>
+    </div>
+    <div class="verdict">
+      <span class="label">Главный вывод</span>
+      Все три маркетплейса <strong style="color:#fbbf24;">требуют логин для checkout</strong>, но реализуют это по-разному. <strong style="color:#fbbf24;">Yandex Market</strong> — самый прозрачный: открытый <code>passport.yandex.ru</code> с явной формой логина, корзина при этом скрыта от анонимов. <strong style="color:#fbbf24;">Wildberries</strong> — самый запутанный: показывает корзину анонимам, но молча отказывается добавлять товар без логина (никакого error message). <strong style="color:#fbbf24;">Ozon</strong> — самый агрессивный по защите: slider-CAPTCHA на товарной странице блокирует не только ботов но и любого пользователя с подозрительным fingerprint.
+    </div>
+  </header>
+
+  <!-- ====================================================== -->
+  <!-- SECTION 1: WHITEBOARD MAP                             -->
+  <!-- ====================================================== -->
+  <section>
+    <h2 class="section-title">Карта потоков</h2>
+    <p class="section-sub">Три маркетплейса, путь покупки AirPods Pro 2 от главной до момента «логин требуется». Цветные стикеры — ключевые UX-наблюдения.</p>
+
+    <div class="canvas-wrapper">
+
+      <!-- ===== YANDEX MARKET ===== -->
+      <div class="swimlane">
+        <span class="lane-label" style="background:#fc3f1d">Yandex Market</span>
+        <span class="lane-meta">6 экранов · grade C · forced auth + click ведёт на категорию вместо карточки</span>
+
+        <div class="lane-flow">
+
+          <div class="screen-frame">
+            <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">market.yandex.ru</span></div>
+            <div class="frame-content"><img src="screenshots/yandex-01-home.png" alt="Yandex home"></div>
+            <div class="frame-footer"><span class="frame-step">01 · Главная</span><span class="sev sev-f">Fine</span></div>
+          </div>
+
+          <div class="arrow"><svg viewBox="0 0 32 60"><path d="M4 30 L26 30 M20 22 L28 30 L20 38" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+
+          <div class="screen-frame">
+            <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">/search?text=AiPods+Pro+2</span></div>
+            <div class="frame-content"><img src="screenshots/yandex-02-search.png" alt="Yandex search"></div>
+            <div class="frame-footer"><span class="frame-step">02 · Поиск</span><span class="sev sev-min">Minor</span></div>
+          </div>
+
+          <div class="arrow"><svg viewBox="0 0 32 60"><path d="M4 30 L26 30 M20 22 L28 30 L20 38" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+
+          <div style="position:relative">
+            <div class="screen-frame">
+              <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">/card/.../103174645689</span></div>
+              <div class="frame-content"><img src="screenshots/yandex-03-product.png" alt="Yandex product"></div>
+              <div class="frame-footer"><span class="frame-step">03 · Карточка?</span><span class="sev sev-m">Major</span></div>
+            </div>
+            <div class="sticky orange" style="top: 200px; left: -20px;">
+              <strong>Карточка ведёт на категорию</strong>
+              Кликнули AirPods Pro 2 USB-C MTJV3 → попали на listing «Проводные наушники apple». Jakob's Law нарушен.
+            </div>
+          </div>
+
+          <div class="arrow" style="margin-left: 80px"><svg viewBox="0 0 32 60"><path d="M4 30 L26 30 M20 22 L28 30 L20 38" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+
+          <div class="screen-frame">
+            <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">toast: товар добавлен</span></div>
+            <div class="frame-content"><img src="screenshots/yandex-04-cart-toast.png" alt="Yandex cart toast"></div>
+            <div class="frame-footer"><span class="frame-step">04 · «Добавлен»</span><span class="sev sev-f">Fine</span></div>
+          </div>
+
+          <div class="arrow"><svg viewBox="0 0 32 60"><path d="M4 30 L26 30 M20 22 L28 30 L20 38" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+
+          <div style="position:relative">
+            <div class="screen-frame">
+              <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">passport.yandex.ru/auth</span></div>
+              <div class="frame-content"><img src="screenshots/yandex-06-login.png" alt="Yandex login"></div>
+              <div class="frame-footer"><span class="frame-step">06 · Forced login</span><span class="sev sev-m">Major</span></div>
+            </div>
+            <div class="sticky red" style="top: 200px; right: -40px;">
+              <strong>Корзину нельзя посмотреть анонимом</strong>
+              /my/cart редиректит на passport.yandex.ru. + Метод «Телефон» предвыбран.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===== WILDBERRIES ===== -->
+      <div class="swimlane">
+        <span class="lane-label warning">Wildberries</span>
+        <span class="lane-meta">5 экранов · grade C · silent fail на add-to-cart + unsolicited WB Bank pop-up</span>
+
+        <div class="lane-flow">
+
+          <div style="position:relative">
+            <div class="screen-frame">
+              <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">wildberries.ru</span></div>
+              <div class="frame-content"><img src="screenshots/wb-01-home.png" alt="WB home"></div>
+              <div class="frame-footer"><span class="frame-step">01 · Главная</span><span class="sev sev-min">Minor</span></div>
+            </div>
+            <div class="sticky yellow" style="top: 200px; left: -10px;">
+              <strong>30+ категорий в хедере</strong>
+              Wibes, Отели, Авиабилеты, Туры, Ресейл, для бизнеса, Еаптека, Лотерея Мечталлион... Hick's Law под угрозой.
+            </div>
+          </div>
+
+          <div class="arrow" style="margin-left: 60px"><svg viewBox="0 0 32 60"><path d="M4 30 L26 30 M20 22 L28 30 L20 38" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+
+          <div class="screen-frame">
+            <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">/catalog/0/search?...AirPods</span></div>
+            <div class="frame-content"><img src="screenshots/wb-02-search.png" alt="WB search"></div>
+            <div class="frame-footer"><span class="frame-step">02 · Поиск</span><span class="sev sev-f">Fine</span></div>
+          </div>
+
+          <div class="arrow"><svg viewBox="0 0 32 60"><path d="M4 30 L26 30 M20 22 L28 30 L20 38" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+
+          <div class="screen-frame">
+            <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">/catalog/976656939/detail</span></div>
+            <div class="frame-content"><img src="screenshots/wb-03-product.png" alt="WB product"></div>
+            <div class="frame-footer"><span class="frame-step">03 · Карточка</span><span class="sev sev-f">Fine</span></div>
+          </div>
+
+          <div class="arrow"><svg viewBox="0 0 32 60"><path d="M4 30 L26 30 M20 22 L28 30 L20 38" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+
+          <div style="position:relative">
+            <div class="screen-frame">
+              <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">после click «В корзину»</span></div>
+              <div class="frame-content"><img src="screenshots/wb-04-after-click.png" alt="WB after click"></div>
+              <div class="frame-footer"><span class="frame-step">04 · Click</span><span class="sev sev-c">Critical</span></div>
+            </div>
+            <div class="sticky red" style="top: 200px; right: -50px;">
+              <strong>Silent fail</strong>
+              Click «В корзину» — ничего. Кнопка не меняется, корзина пуста. Нет error, нет prompt на login.
+            </div>
+          </div>
+
+          <div class="arrow" style="margin-left: 80px"><svg viewBox="0 0 32 60"><path d="M4 30 L26 30 M20 22 L28 30 L20 38" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+
+          <div style="position:relative">
+            <div class="screen-frame">
+              <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">/lk/basket</span></div>
+              <div class="frame-content"><img src="screenshots/wb-05-cart-empty.png" alt="WB cart empty"></div>
+              <div class="frame-footer"><span class="frame-step">05 · Cart</span><span class="sev sev-m">Major</span></div>
+            </div>
+            <div class="sticky orange" style="top: 200px; right: -50px;">
+              <strong>+ unsolicited tab</strong>
+              «Карта WB Банка» открылась во второй вкладке без согласия. Aggressive promotion.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===== OZON ===== -->
+      <div class="swimlane">
+        <span class="lane-label bad">Ozon</span>
+        <span class="lane-meta">3 экрана · grade D · slider-CAPTCHA на карточке товара блокирует пользователя</span>
+
+        <div class="lane-flow">
+
+          <div class="screen-frame">
+            <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">ozon.ru</span></div>
+            <div class="frame-content"><img src="screenshots/ozon-01-home.png" alt="Ozon home"></div>
+            <div class="frame-footer"><span class="frame-step">01 · Главная</span><span class="sev sev-min">Minor</span></div>
+          </div>
+
+          <div class="arrow"><svg viewBox="0 0 32 60"><path d="M4 30 L26 30 M20 22 L28 30 L20 38" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+
+          <div class="screen-frame">
+            <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">/category/.../AirPods+Pro+2</span></div>
+            <div class="frame-content"><img src="screenshots/ozon-02-search.png" alt="Ozon search"></div>
+            <div class="frame-footer"><span class="frame-step">02 · Поиск</span><span class="sev sev-f">Fine</span></div>
+          </div>
+
+          <div class="arrow"><svg viewBox="0 0 32 60"><path d="M4 30 L26 30 M20 22 L28 30 L20 38" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+
+          <div style="position:relative">
+            <div class="screen-frame">
+              <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">/product/.../1681721133/</span></div>
+              <div class="frame-content"><img src="screenshots/ozon-03-captcha.png" alt="Ozon CAPTCHA"></div>
+              <div class="frame-footer"><span class="frame-step">03 · CAPTCHA</span><span class="sev sev-c">Critical</span></div>
+            </div>
+            <div class="sticky red" style="top: 80px; right: -60px;">
+              <strong>Slider-CAPTCHA</strong>
+              «Сопоставьте пазл, двигая ползунок · Подтвердите, что вы не бот» — на товарной странице. Останавливает в т.ч. живых пользователей.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <div class="legend">
+      <span><span class="dot-marker" style="background:var(--good)"></span>Хорошо</span>
+      <span><span class="dot-marker" style="background:var(--bad)"></span>Точка трения</span>
+      <span><span class="dot-marker" style="background:var(--dark-pattern)"></span>Тёмный паттерн / dark pattern</span>
+      <span><span class="dot-marker" style="background:var(--heuristic)"></span>Нарушение эвристики Нильсена</span>
+    </div>
+  </section>
+
+  <!-- ====================================================== -->
+  <!-- SECTION 2: DEEP DIVE                                  -->
+  <!-- ====================================================== -->
+  <section>
+    <h2 class="section-title">Поэкранный разбор · 5 ключевых находок</h2>
+    <p class="section-sub">Для каждого экрана — большой скрин + полный анализ по эвристикам Нильсена и таксономии Brignull. Все цитаты — дословно с экрана.</p>
+
+    <!-- ===== FINDING 1: Yandex карточка → категория ===== -->
+    <div class="deep-card">
+      <div class="deep-header">
+        <span class="product-tag yandex">Yandex Market</span>
+        <span class="step-tag">Шаг 3 · клик на товар</span>
+        <span class="sev sev-m">Major</span>
+      </div>
+      <div class="deep-grid">
+        <div class="deep-screen">
+          <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">/card/besprovodnyye-naushniki-apple-airpods-pro-2-usb-c-mtjv3zpa/103174645689</span></div>
+          <img src="screenshots/yandex-03-product.png" alt="Yandex product page actually shows category listing">
+          <div class="frame-footer"><span class="mono">title: «Проводные наушники apple — купить на Яндекс Маркете»</span></div>
+        </div>
+        <div class="deep-analysis">
+          <h3>Карточка товара открывает листинг категории</h3>
+          <div class="deep-url">market.yandex.ru/card/besprovodnyye-naushniki-apple-airpods-pro-2-usb-c-mtjv3zpa/103174645689</div>
+          <div class="deep-summary">
+            Кликнули по конкретной модели «AirPods Pro 2 (2023) USB-C MTJV3 ОРИГИНАЛ». URL карточки сохранён, но title страницы — «Проводные наушники apple — купить по низкой цене», и контент — listing категории, не детальная карточка.
+          </div>
+          <div class="ann-list">
+            <div class="ann bad">
+              <div class="ann-type">Точка трения · Mismatch ожидания</div>
+              <div class="ann-title">URL «Беспроводные наушники Apple AirPods Pro 2», title «Проводные наушники Apple»</div>
+              <div class="ann-desc">Конфликт между URL и контентом. Пользователь ищет беспроводные, попадает на проводные. Категория вообще не соответствует запросу.</div>
+              <div class="ann-quote">Проводные наушники apple — купить по низкой цене на Яндекс Маркете</div>
+            </div>
+            <div class="ann heu">
+              <div class="ann-type">Эвристика · Nielsen #2 + Jakob's Law</div>
+              <div class="ann-title">Match between system and the real world нарушен</div>
+              <div class="ann-desc">Пользователь ожидает: клик на конкретную позицию в результатах → детальная карточка этой позиции. Стандарт e-commerce. Здесь — листинг, что ломает mental model.</div>
+              <div class="ann-rec">Если карточка не существует или удалена — показать 404 либо редирект на точно подходящую категорию, не «Проводные наушники» когда искали беспроводные.</div>
+            </div>
+            <div class="ann bad">
+              <div class="ann-type">Точка трения · Tab management</div>
+              <div class="ann-title">Клик открывает в новой вкладке</div>
+              <div class="ann-desc">Click на товар открыл вкладку 1 (карточка/категория), оставив search results в вкладке 0. Это не дефолтное поведение в e-commerce. Создаёт лишний context-switch.</div>
+              <div class="ann-meta"><span><strong>Эвристика:</strong> Nielsen #4 Consistency and standards</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FINDING 2: Yandex forced auth for cart ===== -->
+    <div class="deep-card">
+      <div class="deep-header">
+        <span class="product-tag yandex">Yandex Market</span>
+        <span class="step-tag">Шаг 5 · переход в корзину</span>
+        <span class="sev sev-m">Major</span>
+      </div>
+      <div class="deep-grid">
+        <div class="deep-screen">
+          <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">passport.yandex.ru/pwl-yandex/auth/add?retpath=market.yandex.ru/mf-cart</span></div>
+          <img src="screenshots/yandex-06-login.png" alt="Yandex login page with phone preselected">
+          <div class="frame-footer"><span class="mono">radio «Телефон» [checked]</span></div>
+        </div>
+        <div class="deep-analysis">
+          <h3>Корзина недоступна анонимам · Forced authentication</h3>
+          <div class="deep-url">passport.yandex.ru/pwl-yandex/auth/add?...&cause=auth&...</div>
+          <div class="deep-summary">
+            Переход на /my/cart редиректит на passport.yandex.ru. Корзина не показывается анонимам никаким образом. Дополнительно: метод входа «Телефон» предвыбран как radio [checked].
+          </div>
+          <div class="ann-list">
+            <div class="ann dark">
+              <div class="ann-type">Dark pattern · Forced registration</div>
+              <div class="ann-title">Невозможно увидеть содержимое корзины без логина</div>
+              <div class="ann-desc">Пользователь добавил товар, видел toast «Товар добавлен в корзину» — но при переходе в корзину обязан зарегистрироваться. Это паттерн forced_registration: вынужденный сбор персональных данных для базовой функции e-com.</div>
+              <div class="ann-rec">Показывать корзину анонимам с предложением «войти, чтобы сохранить между устройствами» — как в большинстве западных e-com (Amazon, Apple).</div>
+            </div>
+            <div class="ann dark">
+              <div class="ann-type">Dark pattern · Preselection</div>
+              <div class="ann-title">Метод входа «Телефон» предвыбран вместо email</div>
+              <div class="ann-desc">На форме логина radio «Телефон» в состоянии [checked]. Это побуждает дать номер телефона (и пройти через SMS-каптчу), вместо email. Телефон — более ценный персональный данный для маркетинга и идентификации.</div>
+              <div class="ann-meta"><span><strong>Эвристика:</strong> Nielsen #3 User control and freedom</span></div>
+              <div class="ann-rec">Не предвыбирать ни один метод. Если предвыбирать — то email (менее sensitive, opt-in friendly).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FINDING 3: WB silent fail add to cart ===== -->
+    <div class="deep-card">
+      <div class="deep-header">
+        <span class="product-tag wb">Wildberries</span>
+        <span class="step-tag">Шаг 4 · «В корзину» без логина</span>
+        <span class="sev sev-c">Critical</span>
+      </div>
+      <div class="deep-grid">
+        <div class="deep-screen">
+          <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">/lk/basket</span></div>
+          <img src="screenshots/wb-05-cart-empty.png" alt="WB cart empty after add">
+          <div class="frame-footer"><span class="mono">В корзине пока пусто · Перейти на главную</span></div>
+        </div>
+        <div class="deep-analysis">
+          <h3>Silent fail · кнопка не реагирует, корзина пуста</h3>
+          <div class="deep-url">wildberries.ru/lk/basket</div>
+          <div class="deep-summary">
+            Click по кнопке «В корзину» на странице товара не приводит ни к какой реакции: кнопка остаётся «В корзину» (не меняется на «В корзине»), счётчик в шапке не появляется, при переходе на /lk/basket корзина пуста с текстом «В корзине пока пусто».
+          </div>
+          <div class="ann-list">
+            <div class="ann bad">
+              <div class="ann-type">Точка трения · Silent failure</div>
+              <div class="ann-title">Действие не выполнено, пользователь не информирован</div>
+              <div class="ann-desc">Главный сценарий e-com — добавление в корзину — молча не работает анонимам. Нет toast «требуется войти», нет prompt с формой логина, нет visual feedback. Пользователь думает, что кнопка сломана.</div>
+              <div class="ann-quote">В корзине пока пусто</div>
+            </div>
+            <div class="ann heu">
+              <div class="ann-type">Эвристика · Nielsen #9</div>
+              <div class="ann-title">Help users recognize, diagnose, and recover from errors</div>
+              <div class="ann-desc">Нарушена базовая эвристика NN/g — ошибки должны быть видимыми. Здесь система ведёт себя как успешный action (кнопка кликабельна, не дизейблится), но результата нет.</div>
+              <div class="ann-rec">При клике на «В корзину» анонимом — показать модал с предложением войти или добавить в guest cart (LocalStorage). Лучшая практика: guest cart с переносом после логина.</div>
+            </div>
+            <div class="ann good">
+              <div class="ann-type">Win · Cart visible без логина</div>
+              <div class="ann-title">Корзина доступна для просмотра анонимам</div>
+              <div class="ann-desc">/lk/basket открывается без редиректа на login (в отличие от Yandex). Это плюс — пользователь может проверить состояние без обязательной регистрации. Жаль что класть в неё нельзя.</div>
+              <div class="ann-meta"><span><strong>Эвристика:</strong> Nielsen #3 User control and freedom</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FINDING 4: WB unsolicited WB Bank ===== -->
+    <div class="deep-card">
+      <div class="deep-header">
+        <span class="product-tag wb">Wildberries</span>
+        <span class="step-tag">Шаг 2 · автоматическое открытие банковского предложения</span>
+        <span class="sev sev-m">Major</span>
+      </div>
+      <div class="deep-grid">
+        <div class="deep-screen">
+          <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">wb-bank.ru/card · открыто в Tab 1</span></div>
+          <img src="screenshots/wb-02-search.png" alt="WB search with WB Bank tab opened">
+          <div class="frame-footer"><span class="mono">Tab 0: search · Tab 1: WB Bank Card</span></div>
+        </div>
+        <div class="deep-analysis">
+          <h3>Unsolicited tab · банковская карта открылась без согласия</h3>
+          <div class="deep-url">wb-bank.ru/card?entry_point=wb_main_pop_up</div>
+          <div class="deep-summary">
+            При навигации между WB-страницами автоматически открылась дополнительная вкладка с предложением открыть «Карту WB Банка». Пользователь не нажимал никаких рекламных баннеров.
+          </div>
+          <div class="ann-list">
+            <div class="ann dark">
+              <div class="ann-type">Dark pattern · Aggressive promotion</div>
+              <div class="ann-title">Pop-up в новой вкладке без согласия</div>
+              <div class="ann-desc">URL содержит <code>entry_point=wb_main_pop_up</code> — это явно сконфигурированный pop-up trigger. Промо банковской услуги навязано в момент когда пользователь ищет наушники.</div>
+              <div class="ann-meta"><span><strong>Юридический риск:</strong> ФЗ-2300-I о защите прав потребителей · ФЗ «О рекламе» ст. 19 о неотвлекающей рекламе</span></div>
+              <div class="ann-rec">Pop-up должен инициироваться только action пользователя (click на баннер). Автоматическое открытие новой вкладки — нарушение принципа user control.</div>
+            </div>
+            <div class="ann heu">
+              <div class="ann-type">Эвристика · Nielsen #3</div>
+              <div class="ann-title">User control and freedom нарушен</div>
+              <div class="ann-desc">Пользователь не контролирует появление новых окон. Особенно болезненно на mobile, где открытие новой вкладки = резкая потеря контекста.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FINDING 5: Ozon CAPTCHA ===== -->
+    <div class="deep-card">
+      <div class="deep-header">
+        <span class="product-tag ozon">Ozon</span>
+        <span class="step-tag">Шаг 3 · slider-CAPTCHA</span>
+        <span class="sev sev-c">Critical</span>
+      </div>
+      <div class="deep-grid">
+        <div class="deep-screen">
+          <div class="frame-chrome"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span><span class="frame-url">/product/.../1681721133/</span></div>
+          <img src="screenshots/ozon-03-captcha.png" alt="Ozon slider CAPTCHA">
+          <div class="frame-footer"><span class="mono">«Сопоставьте пазл, двигая ползунок»</span></div>
+        </div>
+        <div class="deep-analysis">
+          <h3>Slider-CAPTCHA на товарной странице</h3>
+          <div class="deep-url">ozon.ru/product/apple-naushniki-besprovodnye-...-belyy-prozrachnyy-1681721133/</div>
+          <div class="deep-summary">
+            При попытке открыть страницу конкретного товара Ozon показывает slider-puzzle CAPTCHA. Прокси (РФ residential), browser fingerprint Chrome — но triggered тем не менее.
+          </div>
+          <div class="ann-list">
+            <div class="ann bad">
+              <div class="ann-type">Точка трения · Anti-bot collateral</div>
+              <div class="ann-title">CAPTCHA на основном flow покупки</div>
+              <div class="ann-desc">CAPTCHA на товарной странице — необычно агрессивно. Обычно anti-bot защита на checkout или login, не на просмотре товаров. Это блокирует не только ботов, но и пользователей с подозрительным fingerprint (новый device, VPN, antidetect-browser).</div>
+              <div class="ann-quote">Сопоставьте пазл, двигая ползунок. Подтвердите, что вы не бот</div>
+            </div>
+            <div class="ann heu">
+              <div class="ann-type">Эвристика · Nielsen #1</div>
+              <div class="ann-title">Visibility of system status</div>
+              <div class="ann-desc">CAPTCHA не объясняет почему она появилась. Пользователь не понимает что он сделал «неправильного». Нет ссылки на support или объяснения.</div>
+              <div class="ann-rec">Объяснить причину: «Мы заметили необычный паттерн запросов. Подтвердите, что вы человек.» Дать опцию связаться с поддержкой если CAPTCHA повторяется.</div>
+            </div>
+            <div class="ann good">
+              <div class="ann-type">Win · Transparency</div>
+              <div class="ann-title">«Реклама» помечена на главной</div>
+              <div class="ann-desc">На главной странице рядом со скидочными товарами видна метка «Реклама» — Ozon честно маркирует sponsored content. Это win по transparency (нарушающее dark pattern disguised_ads — отсутствует).</div>
+              <div class="ann-meta"><span><strong>Эвристика:</strong> Nielsen #2 Match with real world</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ====================================================== -->
+  <!-- SECTION 3: COMPARISON MATRIX                          -->
+  <!-- ====================================================== -->
+  <section>
+    <h2 class="section-title">Сравнение по критериям</h2>
+    <p class="section-sub">Сводная матрица ключевых решений в путях покупки трёх маркетплейсов.</p>
+
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-criterion">Критерий</th>
+            <th>Yandex Market</th>
+            <th>Wildberries</th>
+            <th>Ozon</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-criterion">Антибот для гостей</td>
+            <td><span class="grade b">B</span> Headless блочится, реальный Chrome пропускает</td>
+            <td><span class="grade b">B</span> Аналогично + city auto-detect</td>
+            <td><span class="grade d">D</span> CAPTCHA даже на residential proxy</td>
+          </tr>
+          <tr>
+            <td class="col-criterion">Поиск товара</td>
+            <td><span class="grade b">B</span> Опечатки исправляет (AiPods → AirPods)</td>
+            <td><span class="grade a">A</span> Чистый URL с параметром search</td>
+            <td><span class="grade a">A</span> Категорийная фильтрация + бренд</td>
+          </tr>
+          <tr>
+            <td class="col-criterion">Карточка товара</td>
+            <td><span class="grade d">D</span> Редиректит на категорию вместо детали</td>
+            <td><span class="grade a">A</span> Открывается корректно</td>
+            <td><span class="grade na">—</span> Блокирована CAPTCHA</td>
+          </tr>
+          <tr>
+            <td class="col-criterion">Add to cart анонимом</td>
+            <td><span class="grade b">B</span> Работает, показывает toast</td>
+            <td><span class="grade d">D</span> Silent fail, нет feedback</td>
+            <td><span class="grade na">—</span></td>
+          </tr>
+          <tr>
+            <td class="col-criterion">Просмотр корзины анонимом</td>
+            <td><span class="grade d">D</span> Forced redirect на login</td>
+            <td><span class="grade a">A</span> Доступна без логина</td>
+            <td><span class="grade na">—</span></td>
+          </tr>
+          <tr>
+            <td class="col-criterion">Прозрачность рекламы</td>
+            <td><span class="grade c">C</span> Sponsored в URL, не явная метка</td>
+            <td><span class="grade c">C</span> WB Bank pop-up без согласия</td>
+            <td><span class="grade a">A</span> «Реклама» открыто помечено</td>
+          </tr>
+          <tr>
+            <td class="col-criterion">Когнитивная нагрузка хедера</td>
+            <td><span class="grade b">B</span> Категории + 4 основных раздела</td>
+            <td><span class="grade d">D</span> 30+ категорий + WB Клуб + лотерея</td>
+            <td><span class="grade b">B</span> Категории + Ozon Банк + бизнес</td>
+          </tr>
+          <tr>
+            <td class="col-criterion">Доступность title в SPA</td>
+            <td><span class="grade b">B</span> Title обновляется частично</td>
+            <td><span class="grade d">D</span> Title не меняется при навигации</td>
+            <td><span class="grade a">A</span> Title корректно для категорий</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ====================================================== -->
+  <!-- SECTION 4: FINDINGS                                   -->
+  <!-- ====================================================== -->
+  <section>
+    <h2 class="section-title">Что украсть · Чего избегать</h2>
+    <p class="section-sub">Готовые пункты для бэклога продукта.</p>
+
+    <div class="findings">
+
+      <div class="finding-card">
+        <span class="f-type f-steal">Украсть</span>
+        <h4>Wildberries · Cart visible без логина</h4>
+        <p>/lk/basket открывается анонимам, можно проверить корзину без регистрации. Снижает барьер входа в фуннел.</p>
+        <div class="finding-src">wildberries.ru/lk/basket · обычно вызывает forced login у Yandex</div>
+      </div>
+
+      <div class="finding-card">
+        <span class="f-type f-steal">Украсть</span>
+        <h4>Ozon · Открытая метка «Реклама»</h4>
+        <p>Sponsored content на главной маркирован явно. Это снижает риск disguised_ads dark pattern и повышает доверие. Yandex и WB прячут sponsored в URL-параметре <code>sponsored=1</code>.</p>
+        <div class="finding-src">ozon.ru/ · видимая метка vs URL-only у конкурентов</div>
+      </div>
+
+      <div class="finding-card">
+        <span class="f-type f-avoid">Избегать</span>
+        <h4>Yandex Market · Карточка ведёт на категорию</h4>
+        <p>Click на конкретную модель открывает listing вместо детали. URL правильный, контент — нет. Нарушает Jakob's Law (ожидание = детальная карточка).</p>
+        <div class="finding-src">/card/.../103174645689 · title «Проводные наушники» при поиске беспроводных</div>
+      </div>
+
+      <div class="finding-card">
+        <span class="f-type f-avoid">Избегать</span>
+        <h4>Wildberries · Silent fail на add-to-cart</h4>
+        <p>Кнопка кликается, но ничего не происходит. Нет error, нет prompt. Главный flow e-commerce молча сломан для анонимов. Pattern: нарушение Nielsen #9.</p>
+        <div class="finding-src">/catalog/976656939/detail.aspx · click «В корзину» = тишина</div>
+      </div>
+
+      <div class="finding-card">
+        <span class="f-type f-avoid">Избегать</span>
+        <h4>Wildberries · WB Bank pop-up без согласия</h4>
+        <p>Автоматическое открытие новой вкладки с банковским предложением. Pattern: aggressive_promotion. Юридический риск по ФЗ «О рекламе» ст. 19.</p>
+        <div class="finding-src">wb-bank.ru/card?entry_point=wb_main_pop_up · триггерится при навигации</div>
+      </div>
+
+      <div class="finding-card">
+        <span class="f-type f-avoid">Избегать</span>
+        <h4>Yandex Market · Forced auth для cart</h4>
+        <p>Корзину нельзя посмотреть анонимом — редирект на passport.yandex.ru. Pattern: forced_registration. + Метод «Телефон» предвыбран (preselection для сбора более ценного PII).</p>
+        <div class="finding-src">/my/cart · → passport.yandex.ru/pwl-yandex/auth</div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      <div><strong>UX-Auditor v0.1</strong> · Сравнительный аудит маркетплейсов РФ</div>
+      <div style="margin-top:6px">14 экранов · 14 находок · Методология: Nielsen 10 + Brignull taxonomy</div>
+    </div>
+    <div style="text-align: right">
+      <div>Сырые данные: <code>reports/audit-2026-05-17-marketplaces/</code></div>
+      <div style="margin-top:6px">Метод: Playwright CLI + CDP attach · proxy: pool.proxy.market (РФ residential)</div>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

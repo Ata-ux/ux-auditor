@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>UX-Audit · Оформление багажа · MOCKUP</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+    padding: 40px 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  code, .mono { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 13px; }
+
+  /* MOCKUP banner */
+  .mockup-banner {
+    background: #fef3c7;
+    border: 1px dashed #f59e0b;
+    color: #78350f;
+    padding: 10px 16px;
+    border-radius: 8px;
+    margin-bottom: 32px;
+    font-size: 13px;
+  }
+
+  /* Header */
+  header { margin-bottom: 56px; padding-bottom: 32px; border-bottom: 1px solid #e5e5e5; }
+  header h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+  header .meta { color: #737373; font-size: 14px; margin-bottom: 24px; }
+
+  .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat { background: white; padding: 20px; border-radius: 12px; border: 1px solid #e5e5e5; }
+  .stat .big { display: block; font-size: 32px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+  .stat .label { font-size: 13px; color: #737373; }
+
+  .verdict-top {
+    background: #1a1a1a;
+    color: white;
+    padding: 20px 24px;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+  .verdict-top strong { color: #fbbf24; }
+
+  /* Sections */
+  section { margin-bottom: 64px; }
+  h2 { font-size: 24px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.01em; }
+  h2 + .section-sub { color: #737373; font-size: 14px; margin-bottom: 24px; }
+
+  /* Matrix */
+  .matrix { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; border: 1px solid #e5e5e5; }
+  .matrix th, .matrix td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #f0f0f0; font-size: 14px; vertical-align: top; }
+  .matrix th { background: #f5f5f5; font-weight: 600; font-size: 13px; }
+  .matrix tr:last-child td { border-bottom: none; }
+  .score { display: inline-block; font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-right: 6px; }
+  .score.good { background: #d1fae5; color: #065f46; }
+  .score.mid  { background: #fef3c7; color: #78350f; }
+  .score.bad  { background: #fee2e2; color: #991b1b; }
+
+  /* Screens grid */
+  .product-section { margin-top: 40px; }
+  .product-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .product-header h3 { font-size: 20px; font-weight: 700; }
+  .product-badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge-good { background: #d1fae5; color: #065f46; }
+  .badge-mid  { background: #fef3c7; color: #78350f; }
+  .badge-bad  { background: #fee2e2; color: #991b1b; }
+
+  .screens-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+
+  .screen-card {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 24px;
+  }
+  .screen-image {
+    background: #f5f5f5;
+    border-radius: 8px;
+    aspect-ratio: 16/10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #a3a3a3;
+    font-size: 13px;
+    cursor: zoom-in;
+    position: relative;
+    overflow: hidden;
+  }
+  .screen-image::before {
+    content: "📷 SCREENSHOT";
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    font-size: 10px;
+    color: #d4d4d4;
+    letter-spacing: 0.05em;
+  }
+  .screen-image-content {
+    padding: 32px;
+    text-align: center;
+  }
+
+  .screen-info h4 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+  .screen-meta { color: #737373; font-size: 12px; margin-bottom: 16px; font-family: "JetBrains Mono", monospace; }
+
+  .annotations { display: flex; flex-direction: column; gap: 8px; }
+  .ann {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    border-left: 3px solid;
+  }
+  .ann strong { font-weight: 700; margin-right: 6px; }
+  .ann.good     { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+  .ann.bad      { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+  .ann.dark     { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
+  .ann.heuristic{ background: #eff6ff; border-color: #3b82f6; color: #1e40af; }
+
+  .text-quote {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #fafafa;
+    border-left: 3px solid #d4d4d4;
+    font-size: 13px;
+    color: #525252;
+    font-style: italic;
+  }
+  .text-quote::before { content: "Текст на экране: "; font-style: normal; font-weight: 600; color: #1a1a1a; }
+
+  /* Side-by-side */
+  .side-by-side { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+  .side-card { background: white; border: 1px solid #e5e5e5; border-radius: 12px; padding: 16px; }
+  .side-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .side-card .screen-image { aspect-ratio: 4/5; margin-bottom: 12px; }
+  .side-card p { font-size: 13px; color: #525252; }
+
+  /* Findings */
+  .findings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 16px; }
+  .finding { background: white; border: 1px solid #e5e5e5; border-radius: 12px; padding: 20px; }
+  .finding h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .finding .source { font-size: 12px; color: #737373; margin-top: 12px; }
+
+  footer { margin-top: 80px; padding-top: 24px; border-top: 1px solid #e5e5e5; color: #737373; font-size: 13px; }
+  footer code { background: #f5f5f5; padding: 2px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="mockup-banner">
+  ⚠ <strong>MOCKUP</strong> — это макет дашборда с фейковыми данными чтобы показать формат. Скрины — заглушки, тексты — выдуманные правдоподобные примеры.
+</div>
+
+<header>
+  <h1>UX-Аудит: Оформление багажа</h1>
+  <p class="meta">Прогон 17 мая 2026 · 3 продукта · 47 экранов · Длительность 4 мин 12 сек</p>
+
+  <div class="hero-stats">
+    <div class="stat"><span class="big">3</span><span class="label">продукта проверено</span></div>
+    <div class="stat"><span class="big">47</span><span class="label">экранов снято</span></div>
+    <div class="stat"><span class="big">8</span><span class="label">тёмных паттернов</span></div>
+    <div class="stat"><span class="big">12</span><span class="label">фич разобрано</span></div>
+  </div>
+
+  <div class="verdict-top">
+    <strong>Главный вывод:</strong> S7 ведёт с чистым UX (1 минор). Pobeda агрессивно навязывает багаж через 3 тёмных паттерна — предвыбранный чекбокс, скрытая цена, ложная срочность. Aviasales — посредник, всё интересное начинается после редиректа на Skyscanner.
+  </div>
+</header>
+
+<section>
+  <h2>Матрица фич × продукты</h2>
+  <p class="section-sub">Быстрый бенчмарк ключевых решений</p>
+  <table class="matrix">
+    <thead>
+      <tr>
+        <th style="width:22%">Фича / Шаг</th>
+        <th>Aviasales</th>
+        <th>Pobeda</th>
+        <th>S7</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Выбор багажа после билета</strong></td>
+        <td><span class="score mid">B</span> Редирект на партнёра</td>
+        <td><span class="score bad">D</span> Чекбокс предвыбран</td>
+        <td><span class="score good">A</span> Прозрачный шаг, легко пропустить</td>
+      </tr>
+      <tr>
+        <td><strong>Цена багажа</strong></td>
+        <td><span class="score mid">B</span> На отдельном экране</td>
+        <td><span class="score bad">D</span> Скрыта до finalize</td>
+        <td><span class="score good">A</span> Сразу рядом с опцией</td>
+      </tr>
+      <tr>
+        <td><strong>Финальная цена</strong></td>
+        <td><span class="score good">A</span> Разбивка по позициям</td>
+        <td><span class="score bad">D</span> "+540₽" появляется на checkout</td>
+        <td><span class="score good">A</span> Live total в сайдбаре</td>
+      </tr>
+      <tr>
+        <td><strong>Возможность пропустить</strong></td>
+        <td><span class="score mid">B</span> Не очевидно</td>
+        <td><span class="score bad">D</span> Спрятано в мелком link</td>
+        <td><span class="score good">A</span> Большая кнопка "Без багажа"</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Pobeda · Полный проход</h2>
+  <p class="section-sub">Самый проблемный продукт — 3 тёмных паттерна за 5 экранов</p>
+
+  <div class="product-section">
+    <div class="product-header">
+      <h3>pobeda.aero</h3>
+      <span class="product-badge badge-bad">UX-оценка: D</span>
+      <span class="product-badge badge-mid">3 тёмных паттерна</span>
+    </div>
+
+    <div class="screens-grid">
+
+      <article class="screen-card">
+        <div class="screen-image">
+          <div class="screen-image-content">[ скриншот главной<br>pobeda.aero ]</div>
+        </div>
+        <div class="screen-info">
+          <h4>Шаг 1 · Главная — форма поиска</h4>
+          <p class="screen-meta">URL: pobeda.aero · 1.8s load · 1280×800</p>
+          <div class="annotations">
+            <div class="ann good"><strong>+ Хорошо:</strong> Поисковая форма видна без скролла, минимум лишнего</div>
+            <div class="ann bad"><strong>− Плохо:</strong> Класс "эконом" предвыбран без указания что есть другие</div>
+          </div>
+          <div class="text-quote">«Найти билеты дешевле других»</div>
+        </div>
+      </article>
+
+      <article class="screen-card">
+        <div class="screen-image">
+          <div class="screen-image-content">[ скриншот выбора рейса<br>3 варианта ]</div>
+        </div>
+        <div class="screen-info">
+          <h4>Шаг 2 · Список рейсов</h4>
+          <p class="screen-meta">URL: pobeda.aero/search?... · 0.9s</p>
+          <div class="annotations">
+            <div class="ann good"><strong>+ Хорошо:</strong> Сортировка по цене работает мгновенно</div>
+            <div class="ann dark"><strong>⚠ Тёмный паттерн #1:</strong> Тариф "Базовый" (без багажа) показан как зачёркнутый. Похож на "недоступный", хотя доступен</div>
+            <div class="ann heuristic"><strong>📐 Нильсен #6 (Распознавание):</strong> Цвет тарифа вводит в заблуждение, пользователь не понимает что можно выбрать</div>
+          </div>
+          <div class="text-quote">«Базовый — 4 200 ₽» (серым) ··· «Стандарт — 6 800 ₽» (чёрным, "выбрано")</div>
+        </div>
+      </article>
+
+      <article class="screen-card">
+        <div class="screen-image">
+          <div class="screen-image-content">[ форма пассажиров<br>+ доп. услуги внизу ]</div>
+        </div>
+        <div class="screen-info">
+          <h4>Шаг 3 · Данные пассажира и допуслуги</h4>
+          <p class="screen-meta">URL: pobeda.aero/booking/passenger · 1.2s</p>
+          <div class="annotations">
+            <div class="ann dark"><strong>⚠ Тёмный паттерн #2:</strong> Чекбокс «Зарегистрироваться онлайн заранее +540 ₽» <strong>предвыбран</strong></div>
+            <div class="ann dark"><strong>⚠ Тёмный паттерн #3:</strong> «Только 2 места осталось по этой цене» — без указания общего числа мест (ложная срочность)</div>
+            <div class="ann bad"><strong>− Плохо:</strong> Кнопка «Без багажа» — мелкая ссылка под основным CTA, серым 12px</div>
+            <div class="ann heuristic"><strong>📐 Нильсен #3 (Контроль):</strong> Пользователь не контролирует что докинули в корзину</div>
+          </div>
+          <div class="text-quote">«Все опции рекомендованы для вашего комфорта. Изменить позже не получится»</div>
+        </div>
+      </article>
+
+      <article class="screen-card">
+        <div class="screen-image">
+          <div class="screen-image-content">[ финальный экран<br>перед оплатой ]</div>
+        </div>
+        <div class="screen-info">
+          <h4>Шаг 4 · Финальная цена перед оплатой</h4>
+          <p class="screen-meta">URL: pobeda.aero/checkout · 0.7s</p>
+          <div class="annotations">
+            <div class="ann bad"><strong>− Плохо:</strong> Изначальная цена 4 200 ₽ выросла до 7 280 ₽ (+73%). Дельта не выделена</div>
+            <div class="ann good"><strong>+ Хорошо:</strong> Разбивка по позициям всё-таки есть (внизу, мелким шрифтом)</div>
+          </div>
+          <div class="text-quote">«Итого: 7 280 ₽ · К оплате»</div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Фича-разбор · Чекбокс «Добавить багаж»</h2>
+  <p class="section-sub">Side-by-side: как 3 продукта решают одну фичу</p>
+
+  <div class="side-by-side">
+    <div class="side-card">
+      <h4>Aviasales <span class="score mid">B</span></h4>
+      <div class="screen-image"><div class="screen-image-content">[ скрин ]</div></div>
+      <p><strong>Решение:</strong> Перекидывает на Skyscanner. Выбор багажа уже на сайте партнёра.</p>
+      <p style="margin-top:8px"><strong>Промах:</strong> Пользователь не понимает почему ушёл с домена</p>
+    </div>
+    <div class="side-card">
+      <h4>Pobeda <span class="score bad">D</span></h4>
+      <div class="screen-image"><div class="screen-image-content">[ скрин ]</div></div>
+      <p><strong>Решение:</strong> Чекбокс предвыбран на экране пассажира. Цена в подсказке.</p>
+      <p style="margin-top:8px"><strong>Тёмный паттерн:</strong> opt-out, не opt-in</p>
+    </div>
+    <div class="side-card">
+      <h4>S7 <span class="score good">A</span></h4>
+      <div class="screen-image"><div class="screen-image-content">[ скрин ]</div></div>
+      <p><strong>Решение:</strong> Отдельный шаг "Багаж" с двумя большими карточками: "Без багажа 0₽" и "С багажом +1500₽"</p>
+      <p style="margin-top:8px"><strong>Win:</strong> Чёткий выбор, равный визуальный вес опций</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Топ-находки</h2>
+  <p class="section-sub">Что украсть, чего избегать</p>
+
+  <div class="findings">
+    <div class="finding">
+      <h4>💎 Украсть: S7 — равновес опций багажа</h4>
+      <p>Две карточки одинакового размера: "Без багажа" и "С багажом". Психологически не давит. У Pobeda — кнопка vs. ссылка, у Aviasales — отдельный сайт.</p>
+      <p class="source">Источник: s7.ru/booking/ancillary · Шаг 3 из 5</p>
+    </div>
+    <div class="finding">
+      <h4>💎 Украсть: S7 — live-расчёт в сайдбаре</h4>
+      <p>Цена меняется в реальном времени при любом действии. Пользователь всегда видит итог. У Pobeda финальная цена — сюрприз на checkout.</p>
+      <p class="source">Источник: s7.ru/booking/* · Все шаги</p>
+    </div>
+    <div class="finding">
+      <h4>🚨 Избегать: Pobeda — opt-out чекбоксы</h4>
+      <p>Регистрация онлайн, страховка, выбор места — всё предвыбрано. Это будет регулироваться (DSA, Роспотребнадзор). Риск + плохой NPS.</p>
+      <p class="source">Источник: pobeda.aero/booking/passenger · Шаг 3</p>
+    </div>
+    <div class="finding">
+      <h4>🚨 Избегать: Pobeda — ложная срочность</h4>
+      <p>«Только 2 места по цене» без общего числа мест. Manipulation, банится в ЕС с 2025 г.</p>
+      <p class="source">Источник: pobeda.aero/search · Шаг 2</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Сырые данные: <code>reports/2026-05-17-baggage/</code> · Все скриншоты, DOM-снимки, actions.json, video.mp4</p>
+  <p style="margin-top:8px">UX-Auditor v0.1 · 47 экранов проанализировано за 4 мин 12 сек</p>
+</footer>
+
+</body>
+</html>
